@@ -89,8 +89,8 @@ if (!file_exists($htaccessFile)) {
 }
 
 // Strict Allowed Image MIME types & extensions
-$allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
-$allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
+$allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'ico'];
+$allowedMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon'];
 
 // A. Handle Multipart FormData Upload
 $fileField = null;
@@ -112,7 +112,7 @@ if ($fileField) {
 
     if (!in_array($fileExt, $allowedExtensions)) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'error' => "Invalid file extension '.$fileExt'. Allowed: JPG, PNG, WEBP, GIF, SVG"]);
+        echo json_encode(['success' => false, 'error' => "Invalid file extension '.$fileExt'. Allowed: JPG, PNG, WEBP, GIF, SVG, ICO"]);
         exit;
     }
 
@@ -122,7 +122,7 @@ if ($fileField) {
         exit;
     }
 
-    $uniquePrefix = (strpos($cleanFileName, 'logo') !== false) ? 'logo_' : 'img_';
+    $uniquePrefix = (stripos($cleanFileName, 'favicon') !== false) ? 'favicon_' : ((stripos($cleanFileName, 'logo') !== false) ? 'logo_' : 'img_');
     $newFileName = $uniquePrefix . time() . '_' . substr(md5(uniqid(mt_rand(), true)), 0, 8) . '.' . $fileExt;
     $destPath = rtrim($uploadDir, '/') . '/' . $newFileName;
 
@@ -152,11 +152,12 @@ if (isset($inputData['base64'])) {
     $fileExt = 'png';
     $origName = isset($inputData['filename']) ? basename($inputData['filename']) : '';
 
-    if (preg_match('/^data:image\/([a-zA-Z0-9\+\-]+);base64,/', $base64Data, $match)) {
+    if (preg_match('/^data:image\/([a-zA-Z0-9\.\+\-]+);base64,/', $base64Data, $match)) {
         $base64Data = substr($base64Data, strpos($base64Data, ',') + 1);
         $rawExt = strtolower($match[1]);
         if ($rawExt === 'jpeg') $fileExt = 'jpg';
         elseif ($rawExt === 'svg+xml') $fileExt = 'svg';
+        elseif ($rawExt === 'x-icon' || $rawExt === 'vnd.microsoft.icon') $fileExt = 'ico';
         elseif (in_array($rawExt, $allowedExtensions)) $fileExt = $rawExt;
     }
 
@@ -167,7 +168,7 @@ if (isset($inputData['base64'])) {
         exit;
     }
 
-    $uniquePrefix = (strpos($origName, 'logo') !== false) ? 'logo_' : 'img_';
+    $uniquePrefix = (stripos($origName, 'favicon') !== false) ? 'favicon_' : ((stripos($origName, 'logo') !== false) ? 'logo_' : 'img_');
     $newFileName = $uniquePrefix . time() . '_' . substr(md5(uniqid(mt_rand(), true)), 0, 8) . '.' . $fileExt;
     $destPath = rtrim($uploadDir, '/') . '/' . $newFileName;
 

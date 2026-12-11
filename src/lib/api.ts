@@ -516,7 +516,9 @@ export async function apiUploadImage(file: File): Promise<{ url: string; relativ
 
   // Exclusively upload to server - no local storage or client data url fallback
   throw new Error(
-    'Failed to upload file to server. Please ensure the /uploads directory exists and has write permissions (755 or 777).'
+    lastServerError
+      ? `Upload failed: ${lastServerError}`
+      : 'Failed to upload file to server. Please ensure the /uploads directory exists and has write permissions (755 or 777).'
   );
 }
 

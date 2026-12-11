@@ -84,10 +84,34 @@ export default function PublicApp() {
 
   // Dynamically synchronize browser tab favicon with settings
   useEffect(() => {
-    const iconUrl = settings?.faviconUrl || '/favicon.svg';
-    const link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-    if (link) {
+    const iconUrl = (settings?.faviconUrl || '').trim() || '/favicon.svg';
+    const lower = iconUrl.toLowerCase().split('?')[0];
+    const mimeType = lower.endsWith('.svg')
+      ? 'image/svg+xml'
+      : lower.endsWith('.ico')
+      ? 'image/x-icon'
+      : lower.endsWith('.webp')
+      ? 'image/webp'
+      : (lower.endsWith('.jpg') || lower.endsWith('.jpeg'))
+      ? 'image/jpeg'
+      : 'image/png';
+
+    const iconLinks = document.querySelectorAll<HTMLLinkElement>(
+      "link[rel~='icon'], link[rel='shortcut icon'], link[rel='apple-touch-icon']"
+    );
+    if (iconLinks.length > 0) {
+      iconLinks.forEach((link) => {
+        link.href = iconUrl;
+        if (link.rel !== 'apple-touch-icon') {
+          link.type = mimeType;
+        }
+      });
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.type = mimeType;
       link.href = iconUrl;
+      document.head.appendChild(link);
     }
   }, [settings?.faviconUrl]);
 

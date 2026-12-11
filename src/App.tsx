@@ -274,20 +274,48 @@ export default function App() {
   const handleFaviconFileUpload = async (file: File) => {
     setIsUploadingFavicon(true);
     try {
-      const res = await apiUploadImage(file);
-      if (res && res.url) {
-        const updated = { ...settingsForm, faviconUrl: res.url };
-        setSettingsForm(updated);
-        setSettings(updated);
-        await apiSaveSettings(updated);
-        setSettingsSavedFeedback(true);
-        setTimeout(() => setSettingsSavedFeedback(false), 4000);
+      const uploadFile = file.name.toLowerCase().includes('favicon')
+        ? file
+        : new File([file], `favicon_${file.name}`, { type: file.type });
+      const res = await apiUploadImage(uploadFile);
+      const serverUrl = (res?.url || '').trim();
+      if (!serverUrl) {
+        throw new Error('No valid file path returned from the server.');
       }
-    } catch (err) {
+
+      const updated = { ...settings, ...settingsForm, faviconUrl: serverUrl };
+      setSettingsForm(updated);
+      setSettings(updated);
+      const saved = await apiSaveSettings(updated);
+      if (saved) {
+        setSettings({ ...saved, faviconUrl: serverUrl });
+        setSettingsForm({ ...saved, faviconUrl: serverUrl });
+      }
+      setSettingsSavedFeedback(true);
+      setTimeout(() => setSettingsSavedFeedback(false), 4000);
+    } catch (err: any) {
       console.error('Failed to upload favicon:', err);
-      alert('Failed to upload favicon image. Please try again.');
+      alert('Failed to upload favicon to cPanel: ' + (err?.message || 'Upload error'));
     } finally {
       setIsUploadingFavicon(false);
+    }
+  };
+
+  const handleClearFavicon = async () => {
+    try {
+      const updated = { ...settings, ...settingsForm, faviconUrl: '' };
+      setSettingsForm(updated);
+      setSettings(updated);
+      const saved = await apiSaveSettings(updated);
+      if (saved) {
+        setSettings({ ...saved, faviconUrl: '' });
+        setSettingsForm({ ...saved, faviconUrl: '' });
+      }
+      setSettingsSavedFeedback(true);
+      setTimeout(() => setSettingsSavedFeedback(false), 4000);
+    } catch (err: any) {
+      console.error('Failed to reset favicon:', err);
+      alert('Failed to reset favicon: ' + (err?.message || 'Save error'));
     }
   };
 
@@ -527,10 +555,34 @@ export default function App() {
 
   // Dynamically synchronize browser tab favicon with settings
   useEffect(() => {
-    const iconUrl = settings?.faviconUrl || '/favicon.svg';
-    const link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-    if (link) {
+    const iconUrl = (settings?.faviconUrl || '').trim() || '/favicon.svg';
+    const lower = iconUrl.toLowerCase().split('?')[0];
+    const mimeType = lower.endsWith('.svg')
+      ? 'image/svg+xml'
+      : lower.endsWith('.ico')
+      ? 'image/x-icon'
+      : lower.endsWith('.webp')
+      ? 'image/webp'
+      : (lower.endsWith('.jpg') || lower.endsWith('.jpeg'))
+      ? 'image/jpeg'
+      : 'image/png';
+
+    const iconLinks = document.querySelectorAll<HTMLLinkElement>(
+      "link[rel~='icon'], link[rel='shortcut icon'], link[rel='apple-touch-icon']"
+    );
+    if (iconLinks.length > 0) {
+      iconLinks.forEach((link) => {
+        link.href = iconUrl;
+        if (link.rel !== 'apple-touch-icon') {
+          link.type = mimeType;
+        }
+      });
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.type = mimeType;
       link.href = iconUrl;
+      document.head.appendChild(link);
     }
   }, [settings?.faviconUrl]);
 
@@ -2322,26 +2374,44 @@ export default function App() {
 
                             {/* SECTION C: BROWSER FAVICON SETTINGS */}
                             <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-4 space-y-3">
-                              <div className="flex justify-between items-center">
+                              <div className="flex justify-between items-center gap-2">
                                 <label className="font-bold text-slate-800 text-xs flex items-center gap-1.5">
                                   <Globe className="w-3.5 h-3.5 text-blue-700" />
-                                  Browser Favicon (Tab Icon)
+                                  Browser Favicon (Tab Icon &bull; cPanel Upload)
                                 </label>
+                                {settingsForm.faviconUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={handleClearFavicon}
+                                    className="inline-flex items-center gap-1 text-[10px] font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded-lg cursor-pointer transition-colors"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                    Reset Default
+                                  </button>
+                                )}
                               </div>
 
                               {/* Live Browser Tab Preview */}
                               <div className="bg-slate-200/80 rounded-xl p-2.5 border border-slate-300">
                                 <div className="text-[10px] font-semibold text-slate-500 mb-1.5 flex items-center justify-between">
                                   <span>Live Tab Preview</span>
-                                  <span className="text-[9px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-bold">Active in Browser</span>
+                                  <span className="text-[9px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-bold">
+                                    {settingsForm.faviconUrl ? 'Synced to cPanel /uploads/' : 'Default Icon'}
+                                  </span>
                                 </div>
                                 <div className="bg-white rounded-t-lg border-t border-x border-slate-300 px-3 py-1.5 flex items-center gap-2 max-w-[280px] shadow-2xs">
                                   <img 
                                     src={settingsForm.faviconUrl || '/favicon.svg'} 
                                     alt="Favicon preview" 
-                                    className="h-4 w-auto max-w-[28px] object-contain rounded-xs"
+                                    className="h-4 w-4 object-contain rounded-xs shrink-0"
                                     onError={(e) => {
-                                      (e.target as HTMLImageElement).src = '/favicon.svg';
+                                      const img = e.target as HTMLImageElement;
+                                      const cur = img.getAttribute('src') || '';
+                                      if (cur.startsWith('/uploads/')) {
+                                        img.src = cur.substring(1);
+                                      } else {
+                                        img.src = '/favicon.svg';
+                                      }
                                     }}
                                   />
                                   <span className="text-[11px] font-medium text-slate-700 truncate">
@@ -2360,12 +2430,12 @@ export default function App() {
                                   className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-300 hover:border-blue-700 rounded-xl text-xs font-bold text-slate-700 hover:text-blue-900 cursor-pointer shadow-2xs transition-all active:scale-98 ${isUploadingFavicon ? 'opacity-60 pointer-events-none' : ''}`}
                                 >
                                   <Upload className={`w-4 h-4 text-blue-700 ${isUploadingFavicon ? 'animate-bounce' : ''}`} />
-                                  <span>{isUploadingFavicon ? 'Uploading favicon...' : 'Upload Custom Favicon'}</span>
+                                  <span>{isUploadingFavicon ? 'Uploading to cPanel...' : 'Upload Favicon to cPanel'}</span>
                                 </button>
                                 <input
                                   ref={faviconFileInputRef}
                                   type="file"
-                                  accept="image/png,image/x-icon,image/svg+xml,image/jpeg,image/webp"
+                                  accept="image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,image/jpeg,image/webp,.ico,.png,.svg"
                                   onChange={(e) => {
                                     const file = e.target.files?.[0];
                                     e.target.value = '';
@@ -2381,13 +2451,13 @@ export default function App() {
                                 <span className="text-[10px] text-slate-500 font-semibold">Or Direct Favicon URL:</span>
                                 <input
                                   type="text"
-                                  placeholder="e.g. /favicon.svg or https://example.com/icon.png"
+                                  placeholder="e.g. /uploads/favicon_xxx.png or /favicon.svg"
                                   value={settingsForm.faviconUrl || ''}
                                   onChange={(e) => setSettingsForm({ ...settingsForm, faviconUrl: e.target.value })}
                                   className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs font-mono focus:border-blue-900 focus:outline-hidden"
                                 />
                                 <p className="text-[9px] text-slate-400">
-                                  Default: Precision Engineering SVG &amp; PNG Favicon (/favicon.svg, /favicon.ico)
+                                  Recommended: Square 512×512 px or 64×64 px (PNG, SVG, ICO, WEBP) &bull; Stored in cPanel <code>/uploads/</code>.
                                 </p>
                               </div>
                             </div>

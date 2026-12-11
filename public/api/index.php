@@ -228,6 +228,14 @@ if ($pdo) {
     } catch (Exception $eChallanSigCol) {
         // Table might not exist or column already present
     }
+    try {
+        $colCheck = $pdo->query("SHOW COLUMNS FROM `settings` LIKE 'favicon_url'");
+        if ($colCheck && $colCheck->rowCount() === 0) {
+            $pdo->exec("ALTER TABLE `settings` ADD COLUMN `favicon_url` LONGTEXT");
+        }
+    } catch (Exception $eFaviconCol) {
+        // Table might not exist or column already present
+    }
 }
 
 // Parse request URI and determine endpoint, method, and ID
