@@ -615,7 +615,7 @@ Content-Location: document.html
       <thead>
         <tr>
           <th width="8%" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">SL</th>
-          <th width="${hidePrices ? '52%' : '42%'}" style="color: #ffffff; background-color: #1e3a8a;">Description of Goods / Spare Parts</th>
+          <th width="${hidePrices ? '52%' : '42%'}" style="color: #ffffff; background-color: #1e3a8a;">DESCRIPTION</th>
           <th width="${hidePrices ? '20%' : '15%'}" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">Parts Number / Brand</th>
           <th width="10%" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">Qty</th>
           <th width="10%" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">Unit</th>
@@ -1213,14 +1213,14 @@ ${rawBase64Signature}
               <div className="w-full relative z-10 overflow-hidden my-3">
                 <table className="w-full text-left text-sm sm:text-[15px] border-collapse table-fixed">
                   <thead>
-                    <tr className="text-white print:!text-white uppercase text-xs sm:text-xs tracking-wider font-extrabold bg-[#1e3a8a]">
-                      <th className="py-3 px-1 sm:px-2 text-center rounded-l w-[8%] text-white print:!text-white">SL</th>
-                      <th className={`py-3 px-3 text-left text-white print:!text-white ${hidePrices ? 'w-[52%]' : 'w-[36%]'}`}>Description of Goods / Spare Parts</th>
-                      <th className={`py-3 px-1 sm:px-2 text-center text-white print:!text-white ${hidePrices ? 'w-[20%]' : 'w-[16%]'}`}>Parts Number</th>
-                      <th className="py-3 px-1 sm:px-2 text-center w-[10%] text-white print:!text-white">Qty</th>
-                      <th className={`py-3 px-1 sm:px-2 text-center text-white print:!text-white ${hidePrices ? 'rounded-r w-[10%]' : 'w-[10%]'}`}>Unit</th>
-                      {!hidePrices && <th className="py-3 px-2 sm:px-3 text-right w-[13%] text-white print:!text-white">Unit Price</th>}
-                      {!hidePrices && <th className="py-3 px-2 sm:px-3 text-right rounded-r w-[13%] text-white print:!text-white">Total</th>}
+                    <tr className="text-white print:!text-white uppercase text-xs sm:text-xs tracking-wider font-extrabold bg-[#1e3a8a] whitespace-nowrap">
+                      <th className="py-3 px-1 sm:px-2 text-center rounded-l w-[8%] text-white print:!text-white whitespace-nowrap">SL</th>
+                      <th className={`py-3 px-3 text-left text-white print:!text-white whitespace-nowrap ${hidePrices ? 'w-[52%]' : 'w-[36%]'}`}>DESCRIPTION</th>
+                      <th className={`py-3 px-1 sm:px-2 text-center text-white print:!text-white whitespace-nowrap ${hidePrices ? 'w-[20%]' : 'w-[16%]'}`}>PARTS NUMBER</th>
+                      <th className="py-3 px-1 sm:px-2 text-center w-[10%] text-white print:!text-white whitespace-nowrap">QTY</th>
+                      <th className={`py-3 px-1 sm:px-2 text-center text-white print:!text-white whitespace-nowrap ${hidePrices ? 'rounded-r w-[10%]' : 'w-[10%]'}`}>UNIT</th>
+                      {!hidePrices && <th className="py-3 px-2 sm:px-3 text-right w-[13%] text-white print:!text-white whitespace-nowrap">UNIT PRICE</th>}
+                      {!hidePrices && <th className="py-3 px-2 sm:px-3 text-right rounded-r w-[13%] text-white print:!text-white whitespace-nowrap">TOTAL</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 text-sm sm:text-[15px]">
