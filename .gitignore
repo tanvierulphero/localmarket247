@@ -1,0 +1,32 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Database Configuration (NEVER track, commit or overwrite live cPanel credentials)
+config.php
+api/config.php
+public/api/config.php
+dist/api/config.php
+*/config.php
+**/config.php
+config.local.php
+api/config.local.php
+!api/config.example.php
+!public/api/config.example.php
+
+# Uploaded Files & Media
+uploads/
+public/uploads/
+dist/uploads/
+**/uploads/
+data/
+cloudsql_dump.json
+*.tmp
+*.keystore
+.aistudio/
+public/assets/aistudio/
