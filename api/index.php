@@ -204,7 +204,6 @@ if ($pdo) {
             $pdo->exec("ALTER TABLE `settings`
                 ADD COLUMN `invoice_start_number` INT DEFAULT 1,
                 ADD COLUMN `quote_start_number` INT DEFAULT 1,
-                ADD COLUMN `bill_start_number` INT DEFAULT 10000,
                 ADD COLUMN `challan_start_number` INT DEFAULT 9100,
                 ADD COLUMN `purchase_prefix` VARCHAR(50) DEFAULT 'PUR/2026/',
                 ADD COLUMN `purchase_start_number` INT DEFAULT 1,
@@ -444,7 +443,7 @@ $tablesMap = [
     ],
     'settings' => [
         'table' => 'settings',
-        'fields' => ['id', 'name', 'slogan', 'address', 'phone1', 'phone2', 'email', 'website', 'invoice_prefix', 'quote_prefix', 'bill_prefix', 'tax_rate', 'terms', 'signature_name', 'signature_label', 'logo_url', 'public_logo_url', 'watermark_url', 'favicon_url', 'challan_prefix', 'challan_signature_url', 'watermark_opacity', 'show_watermark', 'whatsapp', 'messenger_url', 'facebook_url', 'telegram_url', 'quote_default_status', 'quote_validity_days', 'quote_vat_enabled', 'quote_tax_rate', 'quote_default_subject', 'quote_default_salutation', 'quote_opening_paragraph', 'quote_closing_paragraph', 'quote_terms', 'challan_title', 'challan_default_status', 'challan_default_subject', 'challan_opening_paragraph', 'challan_closing_paragraph', 'challan_terms', 'challan_terms_enabled', 'challan_show_prices', 'challan_receiver_label', 'invoice_start_number', 'quote_start_number', 'bill_start_number', 'challan_start_number', 'purchase_prefix', 'purchase_start_number', 'expense_prefix', 'expense_start_number', 'owner_draw_prefix', 'owner_draw_start_number', 'money_receipt_prefix', 'money_receipt_include_date', 'money_receipt_start_number']
+        'fields' => ['id', 'name', 'slogan', 'address', 'phone1', 'phone2', 'email', 'website', 'invoice_prefix', 'quote_prefix', 'tax_rate', 'terms', 'signature_name', 'signature_label', 'logo_url', 'public_logo_url', 'watermark_url', 'favicon_url', 'challan_prefix', 'challan_signature_url', 'watermark_opacity', 'show_watermark', 'whatsapp', 'messenger_url', 'facebook_url', 'telegram_url', 'quote_default_status', 'quote_validity_days', 'quote_vat_enabled', 'quote_tax_rate', 'quote_default_subject', 'quote_default_salutation', 'quote_opening_paragraph', 'quote_closing_paragraph', 'quote_terms', 'challan_title', 'challan_default_status', 'challan_default_subject', 'challan_opening_paragraph', 'challan_closing_paragraph', 'challan_terms', 'challan_terms_enabled', 'challan_show_prices', 'challan_receiver_label', 'invoice_start_number', 'quote_start_number', 'challan_start_number', 'purchase_prefix', 'purchase_start_number', 'expense_prefix', 'expense_start_number', 'owner_draw_prefix', 'owner_draw_start_number', 'money_receipt_prefix', 'money_receipt_include_date', 'money_receipt_start_number']
     ],
     'dispatches' => [
         'table' => 'field_dispatches',

@@ -122,8 +122,8 @@ export default function CompanyProfileManager({
       daysRemaining: number;
     }[] = [];
 
-    // Filter paid/partially paid/unpaid Invoices and Bills
-    const paidSalesDocs = companyDocs.filter(d => d.type === 'INVOICE' || d.type === 'BILL');
+    // Filter paid/partially paid/unpaid Invoices
+    const paidSalesDocs = companyDocs.filter(d => d.type === 'INVOICE');
 
     const today = new Date();
 
@@ -167,14 +167,14 @@ export default function CompanyProfileManager({
 
   // UNPAID / DUE INVOICES
   const dueInvoicesLog = useMemo(() => {
-    return companyDocs.filter(d => (d.type === 'INVOICE' || d.type === 'BILL') && (d.dueAmount && d.dueAmount > 0 || d.status === 'Unpaid' || d.status === 'Partially Paid'));
+    return companyDocs.filter(d => d.type === 'INVOICE' && (d.dueAmount && d.dueAmount > 0 || d.status === 'Unpaid' || d.status === 'Partially Paid'));
   }, [companyDocs]);
 
   // TOTAL STATS FOR THIS COMPANY
   const stats = useMemo(() => {
     const totalPurchasedQty = purchasedProductsLog.reduce((s, it) => s + it.quantity, 0);
     const totalPurchasedValue = companyDocs
-      .filter(d => d.type === 'INVOICE' || d.type === 'BILL')
+      .filter(d => d.type === 'INVOICE')
       .reduce((s, d) => s + d.total, 0);
 
     const totalDueAmount = dueInvoicesLog.reduce((s, d) => s + (d.dueAmount !== undefined ? d.dueAmount : d.total), 0);

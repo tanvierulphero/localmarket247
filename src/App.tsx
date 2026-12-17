@@ -836,7 +836,7 @@ export default function App() {
 
     // Bidirectional document cross-linking:
     // If invoice created from challan, update challan to mark it invoiced
-    if ((cleanDoc.type === 'INVOICE' || cleanDoc.type === 'BILL') && cleanDoc.notes) {
+    if (cleanDoc.type === 'INVOICE' && cleanDoc.notes) {
       const origChallan = list.find(d => d.type === 'CHALLAN' && cleanDoc.notes?.includes(d.docNumber));
       if (origChallan && !origChallan.notes?.includes(cleanDoc.docNumber)) {
         const updatedChallan = {
@@ -849,7 +849,7 @@ export default function App() {
     }
     // If challan created from invoice, update invoice to mark challan issued
     if (cleanDoc.type === 'CHALLAN' && cleanDoc.notes) {
-      const origInvoice = list.find(d => (d.type === 'INVOICE' || d.type === 'BILL') && cleanDoc.notes?.includes(d.docNumber));
+      const origInvoice = list.find(d => d.type === 'INVOICE' && cleanDoc.notes?.includes(d.docNumber));
       if (origInvoice && !origInvoice.notes?.includes(cleanDoc.docNumber)) {
         const updatedInvoice = {
           ...origInvoice,
@@ -870,11 +870,11 @@ export default function App() {
     
     // Inventory Stock Management for Goods Sales:
     // Creating a challan or quotation does not deduct inventory stock.
-    // Stock is deducted when a Bill or Invoice is created, and adjusted by delta if an existing document is edited or converted.
+    // Stock is deducted when an Invoice is created, and adjusted by delta if an existing document is edited or converted.
     // Custom items (isCustom) have ZERO inventory impact.
     const oldDoc = documents.find(d => d.id === cleanDoc.id);
-    const wasStockDeducted = Boolean(oldDoc && (oldDoc.type === 'BILL' || oldDoc.type === 'INVOICE'));
-    const isStockDeducted = Boolean(cleanDoc.type === 'BILL' || cleanDoc.type === 'INVOICE');
+    const wasStockDeducted = Boolean(oldDoc && oldDoc.type === 'INVOICE');
+    const isStockDeducted = Boolean(cleanDoc.type === 'INVOICE');
 
     if (wasStockDeducted || isStockDeducted) {
       const getProductQtyInDoc = (targetDoc: Document | undefined, prod: Product): number => {
@@ -988,71 +988,7 @@ export default function App() {
     setActiveTab('docs');
   };
 
-  // Convert an existing Delivery Challan into a Sales Bill
-  const handleCreateBillFromChallan = (challan: Document) => {
-    const nextBillDocNumber = generateNextDocNumber('BILL', documents, settings);
-    const mappedItems = challan.items.map(it => {
-      const isCustomItem = Boolean(it.isCustom || !it.productId);
-      const prod = isCustomItem ? null : products.find(p => p.id === it.productId);
-      const unitPrice = it.price > 0 ? it.price : (prod?.price || 0);
-      return {
-        ...it,
-        productId: isCustomItem ? '' : (it.productId || ''),
-        isCustom: isCustomItem,
-        price: unitPrice,
-        total: unitPrice * it.quantity
-      };
-    });
-
-    const subtotal = mappedItems.reduce((acc, it) => acc + it.total, 0);
-    const taxRate = settings.taxRate || 0;
-    const taxAmount = Math.round((subtotal * taxRate) / 100);
-    const total = subtotal + taxAmount;
-
-    const newBill: Document = {
-      id: `doc-${Date.now()}`,
-      type: 'BILL',
-      docNumber: nextBillDocNumber,
-      date: new Date().toISOString().split('T')[0],
-      dueDate: new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
-      customerId: challan.customerId,
-      customerName: challan.customerName,
-      customerCompany: challan.customerCompany,
-      customerPhone: challan.customerPhone,
-      customerEmail: challan.customerEmail,
-      customerAddress: challan.customerAddress,
-      subject: `Bill against Delivery Challan: ${challan.docNumber}`,
-      salutation: challan.salutation || 'Dear Sir,',
-      openingParagraph: 'Please find our formal bill for the goods delivered under the referenced delivery challan.',
-      closingParagraph: 'Thank you for your business.',
-      items: mappedItems,
-      subtotal,
-      taxRate,
-      taxAmount,
-      discount: 0,
-      total,
-      paidAmount: 0,
-      dueAmount: total,
-      status: 'Unpaid',
-      terms: challan.terms || settings.terms,
-      notes: `Generated against Delivery Challan: ${challan.docNumber}`,
-      signatureName: currentUser?.name || settings.signatureName || 'MD MAHI UDDIN',
-      signatureLabel: currentUser?.designation || (
-        currentUser?.role === 'ADMIN' ? 'Managing Director & Owner' :
-        currentUser?.role === 'MANAGER' ? 'Operations Manager' :
-        currentUser?.role === 'SALESMAN' ? 'Senior Sales Executive' :
-        'Authorized Signatory'
-      ) || settings.signatureLabel || 'Authorized Signatory',
-      vatEnabled: true
-    };
-
-    setViewingDocument(null);
-    setEditingDocument(newBill);
-    setIsCreatingDoc('BILL');
-    setActiveTab('docs');
-  };
-
-  // Convert an existing Sales Invoice or Bill into a Delivery Challan
+  // Convert an existing Sales Invoice into a Delivery Challan
   const handleCreateChallanFromInvoice = (invoice: Document) => {
     const nextChallanDocNumber = generateNextDocNumber('CHALLAN', documents, settings);
     const mappedItems = invoice.items.map(it => ({
@@ -1074,8 +1010,8 @@ export default function App() {
       customerEmail: invoice.customerEmail,
       customerAddress: invoice.customerAddress,
       subject: settings.challanDefaultSubject?.trim()
-        ? `${settings.challanDefaultSubject.trim()} (${invoice.type === 'INVOICE' ? 'Invoice' : 'Bill'}: ${invoice.docNumber})`
-        : `Delivery Challan against ${invoice.type === 'INVOICE' ? 'Sales Invoice' : 'Bill'}: ${invoice.docNumber}`,
+        ? `${settings.challanDefaultSubject.trim()} (Invoice: ${invoice.docNumber})`
+        : `Delivery Challan against Sales Invoice: ${invoice.docNumber}`,
       salutation: invoice.salutation || 'Dear Sir,',
       openingParagraph: settings.challanOpeningParagraph?.trim() || 'Please receive the following genuine machinery spare parts and equipment in sound condition.',
       closingParagraph: settings.challanClosingParagraph?.trim() || 'Received the above goods in sound and complete condition.',
@@ -1092,7 +1028,7 @@ export default function App() {
       termsEnabled: settings.challanTermsEnabled !== undefined && settings.challanTermsEnabled !== null
         ? (settings.challanTermsEnabled !== false && settings.challanTermsEnabled !== 0)
         : true,
-      notes: `Generated against ${invoice.type === 'INVOICE' ? 'Sales Invoice' : 'Bill'}: ${invoice.docNumber}`,
+      notes: `Generated against Sales Invoice: ${invoice.docNumber}`,
       signatureName: currentUser?.name || settings.signatureName || 'MD MAHI UDDIN',
       signatureLabel: currentUser?.designation || (
         currentUser?.role === 'ADMIN' ? 'Managing Director & Owner' :
@@ -1118,8 +1054,8 @@ export default function App() {
     const list = documents.filter(d => d.id !== id);
     setDocuments(list);
 
-    // If a Sales Invoice or Bill is deleted, restore its deducted inventory stock
-    if (deletedDoc && (deletedDoc.type === 'INVOICE' || deletedDoc.type === 'BILL') && Array.isArray(deletedDoc.items)) {
+    // If a Sales Invoice is deleted, restore its deducted inventory stock
+    if (deletedDoc && deletedDoc.type === 'INVOICE' && Array.isArray(deletedDoc.items)) {
       const updatedProducts = products.map(prod => {
         const prodSku = String(prod.sku || '').trim().toLowerCase();
         const restoredQty = deletedDoc.items.reduce((sum, it) => {
@@ -1501,9 +1437,6 @@ export default function App() {
         onViewDocument={(doc) => setViewingDocument(doc)}
         onCreateInvoice={(challan) => {
           handleCreateInvoiceFromChallan(challan);
-        }}
-        onCreateBill={(challan) => {
-          handleCreateBillFromChallan(challan);
         }}
         onCreateChallan={(invoice) => {
           handleCreateChallanFromInvoice(invoice);
@@ -1917,7 +1850,7 @@ export default function App() {
                             type,
                             docNumber: nextDocNumber,
                             date: new Date().toISOString().split('T')[0],
-                            dueDate: (type === 'INVOICE' || type === 'BILL') ? new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0] : undefined,
+                            dueDate: type === 'INVOICE' ? new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0] : undefined,
                             customerId: customer.id,
                             customerName: customer.name,
                             customerCompany: customer.company || customer.name,
@@ -1976,7 +1909,6 @@ export default function App() {
                       onDeleteDocument={isAdmin ? handleDeleteDocument : undefined}
                       onViewDocument={(doc) => setViewingDocument(doc)}
                       onCreateInvoiceFromChallan={handleCreateInvoiceFromChallan}
-                      onCreateBillFromChallan={handleCreateBillFromChallan}
                       onCreateChallanFromInvoice={handleCreateChallanFromInvoice}
                       onUpdateDocument={handleUpdateDocumentOnly}
                       settings={settings}
@@ -2297,7 +2229,7 @@ export default function App() {
                                 />
                                 <div className="text-xs">
                                   <span className="font-bold text-slate-900 block">Display Background Watermark on Print Documents</span>
-                                  <span className="text-[10px] text-slate-500 block">Subtle watermark centered on invoices, quotations, bills, and customer ledgers.</span>
+                                  <span className="text-[10px] text-slate-500 block">Subtle watermark centered on invoices, quotations, challans, and customer ledgers.</span>
                                 </div>
                               </label>
 

@@ -5,8 +5,6 @@ const OWNER_DRAW_CATEGORY = "Owner's Drawings / Personal Expense";
 
 function getStartingDocNumber(type: DocumentType, settings?: Partial<BusinessSettings>): number {
   switch (type) {
-    case 'BILL':
-      return Math.max(1, Number(settings?.billStartNumber) || 10000);
     case 'CHALLAN':
       return Math.max(1, Number(settings?.challanStartNumber) || 9100);
     case 'INVOICE':
@@ -19,9 +17,9 @@ function getStartingDocNumber(type: DocumentType, settings?: Partial<BusinessSet
 }
 
 /**
- * Generates sequential document numbers for Challan, Invoice, Quotation, and Bill.
+ * Generates sequential document numbers for Challan, Invoice, and Quotation.
  * Honors prefix and starting serial number configured in Showroom Settings
- * (e.g., Bill starting at 10000, Challan starting at 9100) without any upper cap.
+ * (e.g., Challan starting at 9100) without any upper cap.
  */
 export function generateNextDocNumber(
   type: DocumentType,
@@ -30,7 +28,6 @@ export function generateNextDocNumber(
 ): string {
   const prefix =
     type === 'QUOTATION' ? (settings?.quotePrefix ?? 'JM/QT/2026/') :
-    type === 'BILL' ? (settings?.billPrefix ?? 'JM/BILL/2026/') :
     type === 'CHALLAN' ? (settings?.challanPrefix ?? 'JM/CH/2026/') :
     (settings?.invoicePrefix ?? 'JM/INV/2026/');
 

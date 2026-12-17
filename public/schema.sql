@@ -264,7 +264,6 @@ CREATE TABLE `settings` (
   `offer_prefix` VARCHAR(50) DEFAULT 'OFF-',
   `quote_prefix` VARCHAR(50) DEFAULT 'QT-',
   `invoice_prefix` VARCHAR(50) DEFAULT 'INV-',
-  `bill_prefix` VARCHAR(50) DEFAULT 'BILL-',
   `terms` TEXT,
   `signature_name` VARCHAR(255) DEFAULT '',
   `signature_label` VARCHAR(255) DEFAULT '',

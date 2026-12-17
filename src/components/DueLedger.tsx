@@ -534,7 +534,7 @@ export default function DueLedger({
   // 1. Filter only relevant financial documents
   const financialDocs = useMemo(() => {
     return (documents || []).filter(doc => 
-      doc && (doc.type === 'INVOICE' || doc.type === 'BILL' || (doc.type === 'CHALLAN' && (doc.status === 'Paid' || Number(doc.paidAmount) > 0)) || (Number(doc.total) > 0 && doc.type !== 'QUOTATION' && doc.type !== 'CHALLAN'))
+      doc && (doc.type === 'INVOICE' || (doc.type === 'CHALLAN' && (doc.status === 'Paid' || Number(doc.paidAmount) > 0)) || (Number(doc.total) > 0 && doc.type !== 'QUOTATION' && doc.type !== 'CHALLAN'))
     );
   }, [documents]);
 

@@ -274,20 +274,6 @@ export default function DocumentCreator({
       setTermsEnabled(challanTermsOn);
       setTaxRate(settings.taxRate);
       setVatEnabled(true);
-    } else if (type === 'BILL') {
-      setSignatureName(loggedInSigName);
-      setSignatureLabel(loggedInSigLabel);
-      const defaultDue = new Date(safeBaseDate);
-      defaultDue.setMonth(defaultDue.getMonth() + 1);
-      setDueDate(defaultDue.toISOString().split('T')[0]);
-      setStatus('Unpaid');
-      setSalutation('Dear Sir,');
-      setSubject('Sales Bill for Machinery Spares & Services');
-      setOpeningParagraph('Please find our formal sales bill for the supplied equipment and genuine maintenance parts.');
-      setClosingParagraph('Thank you for your business. Please arrange payment at your earliest convenience.');
-      setTerms(settings.terms);
-      setTaxRate(settings.taxRate);
-      setVatEnabled(true);
     } else if (type === 'INVOICE') {
       setSignatureName(loggedInSigName);
       setSignatureLabel(loggedInSigLabel);
@@ -520,7 +506,7 @@ export default function DocumentCreator({
       type: docType,
       docNumber: docNumber.trim() || generateNextDocNumber(docType, documents || [], settings),
       date: date || new Date().toISOString().split('T')[0],
-      dueDate: (docType === 'INVOICE' || docType === 'BILL') ? (dueDate || date) : undefined,
+      dueDate: docType === 'INVOICE' ? (dueDate || date) : undefined,
       customerId: cust.id,
       customerName: cust.name,
       customerCompany: cust.company,
@@ -629,7 +615,7 @@ export default function DocumentCreator({
                   <div className="text-xs space-y-1">
                     <span className="font-bold block">Delivery Challan:</span>
                     <p className="text-slate-600 text-[11px] leading-relaxed">
-                      Create the Delivery Challan first when dispatching goods. <strong>Stock will not decrease when creating a challan.</strong> When the final Sales Bill or Invoice is created later from this challan, <strong>stock will automatically decrease.</strong>
+                      Create the Delivery Challan first when dispatching goods. <strong>Stock will not decrease when creating a challan.</strong> When the final Sales Invoice is created later from this challan, <strong>stock will automatically decrease.</strong>
                     </p>
                   </div>
                 </div>
@@ -661,8 +647,8 @@ export default function DocumentCreator({
               </div>
             )}
 
-            {/* Import from Existing Challan for Bill/Invoice */}
-            {(docType === 'BILL' || docType === 'INVOICE') && documents && documents.some(d => d.type === 'CHALLAN') && (
+            {/* Import from Existing Challan for Invoice */}
+            {docType === 'INVOICE' && documents && documents.some(d => d.type === 'CHALLAN') && (
               <div className="bg-emerald-50/80 border border-emerald-200 text-emerald-950 rounded-xl p-3.5 space-y-2.5 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -670,7 +656,7 @@ export default function DocumentCreator({
                     <span className="font-bold text-xs">Load Data from Existing Delivery Challan:</span>
                   </div>
                   <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                    Generate {docType === 'INVOICE' ? 'Invoice' : 'Bill'} from Challan
+                    Generate Invoice from Challan
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2 items-center">
@@ -682,7 +668,7 @@ export default function DocumentCreator({
                     <option value="">&mdash; Select an Un-invoiced Delivery Challan &mdash;</option>
                     {documents.filter(d => d.type === 'CHALLAN').map(ch => {
                       const alreadyInvoiced = documents.some(inv => 
-                        (inv.type === 'INVOICE' || inv.type === 'BILL') && (
+                        inv.type === 'INVOICE' && (
                           (inv.notes && inv.notes.includes(ch.docNumber)) ||
                           (inv.subject && inv.subject.includes(ch.docNumber)) ||
                           (ch.notes && ch.notes.includes(inv.docNumber))
@@ -706,7 +692,7 @@ export default function DocumentCreator({
                   </button>
                 </div>
                 <p className="text-[10px] text-emerald-800 font-medium">
-                  💡 Selecting a challan automatically fills customer details and items. Saving this {docType === 'INVOICE' ? 'sales invoice' : 'sales bill'} will update your inventory stock.
+                  💡 Selecting a challan automatically fills customer details and items. Saving this sales invoice will update your inventory stock.
                 </p>
               </div>
             )}
@@ -913,8 +899,8 @@ export default function DocumentCreator({
                 />
               </div>
 
-              {/* Due Date only for invoice & bill */}
-              {(docType === 'INVOICE' || docType === 'BILL') && (
+              {/* Due Date only for invoice */}
+              {docType === 'INVOICE' && (
                 <div className="space-y-1.5 animate-fade-in">
                   <label className="font-bold text-slate-700">Due Date</label>
                   <DateInput
@@ -1353,8 +1339,8 @@ export default function DocumentCreator({
                 <span className="text-base text-blue-950 font-display">Tk. {total.toLocaleString()}</span>
               </div>
 
-              {/* Partial Pay & Due Tracking for Sales Invoices and Bills */}
-              {(docType === 'INVOICE' || docType === 'BILL') && (
+              {/* Partial Pay & Due Tracking for Sales Invoices */}
+              {docType === 'INVOICE' && (
                 <div className="space-y-3 pt-3 border-t border-slate-200">
                   <div className="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-3">
                     <div className="flex items-center justify-between">

@@ -151,7 +151,7 @@ export default function InventoryManager({
       doc: Document;
     }[] = [];
 
-    // 1. Process customer sales from documents (INVOICE, BILL, QUOTATION)
+    // 1. Process customer sales from documents (INVOICE, QUOTATION)
     // CRITICAL: Custom items (marked isCustom) must NEVER match or affect inventory!
     (documents || []).forEach(doc => {
       if (!doc || !Array.isArray(doc.items)) return;
@@ -207,7 +207,7 @@ export default function InventoryManager({
     });
 
     // Sum total quantities & financial revenue
-    const invoiceSales = salesRecords.filter(r => r.docType === 'INVOICE' || r.docType === 'BILL');
+    const invoiceSales = salesRecords.filter(r => r.docType === 'INVOICE');
     const totalQtySold = invoiceSales.reduce((s, r) => s + (Number(r.quantity) || 0), 0);
     const totalSalesRevenue = invoiceSales.reduce((s, r) => s + (Number(r.lineTotal) || 0), 0);
 

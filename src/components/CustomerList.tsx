@@ -153,7 +153,7 @@ export default function CustomerList({
 
         const fin = getDocFinancials(d);
 
-        if (d.type === 'INVOICE' || d.type === 'BILL') {
+        if (d.type === 'INVOICE') {
           invoicesCount++;
           totalInvoiced += fin.total;
           totalPaid += fin.paid;
@@ -387,7 +387,7 @@ export default function CustomerList({
     });
 
     const unpaidDocs = custDocs
-      .filter(d => (d.type === 'INVOICE' || d.type === 'BILL') && getDocFinancials(d).due > 0 && d.status !== 'Paid')
+      .filter(d => d.type === 'INVOICE' && getDocFinancials(d).due > 0 && d.status !== 'Paid')
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     let remainingPayment = customerPayAmount;

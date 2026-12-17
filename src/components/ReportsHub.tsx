@@ -119,7 +119,7 @@ export default function ReportsHub({
 
   // Aggregate Sales Figures (filtered by selected Month & Year)
   const salesMetrics = useMemo(() => {
-    const invoices = periodDocuments.filter(d => d.type === 'INVOICE' || d.type === 'BILL');
+    const invoices = periodDocuments.filter(d => d.type === 'INVOICE');
     const totalSalesValue = invoices.reduce((sum, i) => {
       if (i.paidAmount !== undefined) return sum + Number(i.paidAmount || 0);
       return i.status === 'Paid' ? sum + Number(i.total || 0) : sum;
@@ -132,7 +132,7 @@ export default function ReportsHub({
       return i.status !== 'Paid' ? sum + Number(i.total || 0) : sum;
     }, 0);
     const draftValue = periodDocuments
-      .filter(i => (i.type === 'INVOICE' || i.type === 'BILL') && i.status === 'Draft')
+      .filter(i => i.type === 'INVOICE' && i.status === 'Draft')
       .reduce((sum, i) => sum + Number(i.total || 0), 0);
 
     return {
@@ -150,7 +150,7 @@ export default function ReportsHub({
   const customerSummary = useMemo(() => {
     return customers.map(cust => {
       const clientDocs = periodDocuments.filter(d => d.customerId === cust.id);
-      const invoiceDocs = clientDocs.filter(d => d.type === 'INVOICE' || d.type === 'BILL');
+      const invoiceDocs = clientDocs.filter(d => d.type === 'INVOICE');
       const paidAmt = invoiceDocs.reduce((sum, i) => {
         if (i.paidAmount !== undefined) return sum + Number(i.paidAmount || 0);
         return i.status === 'Paid' ? sum + Number(i.total || 0) : sum;
@@ -177,7 +177,7 @@ export default function ReportsHub({
     const soldAmounts: Record<string, number> = {};
 
     periodDocuments
-      .filter(d => (d.type === 'INVOICE' || d.type === 'BILL') && d.status !== 'Draft')
+      .filter(d => d.type === 'INVOICE' && d.status !== 'Draft')
       .forEach(doc => {
         doc.items.forEach(item => {
           if (item.productId && !item.isCustom) {
@@ -225,7 +225,7 @@ export default function ReportsHub({
   const incomeExpensesMetrics = useMemo(() => {
     // Paid Invoice Collections
     const paidInvoicesVal = periodDocuments
-      .filter(d => (d.type === 'INVOICE' || d.type === 'BILL'))
+      .filter(d => d.type === 'INVOICE')
       .reduce((sum, d) => {
         if (d.paidAmount !== undefined) return sum + Number(d.paidAmount || 0);
         return d.status === 'Paid' ? sum + Number(d.total || 0) : sum;
@@ -276,7 +276,7 @@ export default function ReportsHub({
       const mExpenses = expenses.filter(e => matchesYearMonth(e.date, keyYear, keyMonth));
       const mPurchases = purchases.filter(p => matchesYearMonth(p.purchaseDate, keyYear, keyMonth));
 
-      const invDocs = mDocs.filter(d => d.type === 'INVOICE' || d.type === 'BILL');
+      const invDocs = mDocs.filter(d => d.type === 'INVOICE');
       const paidInv = invDocs.reduce((s, d) => s + (d.paidAmount !== undefined ? Number(d.paidAmount || 0) : (d.status === 'Paid' ? Number(d.total || 0) : 0)), 0);
       const dueInv = invDocs.reduce((s, d) => s + (d.dueAmount !== undefined ? Number(d.dueAmount || 0) : (d.status !== 'Paid' ? Number(d.total || 0) : 0)), 0);
 
@@ -323,7 +323,7 @@ export default function ReportsHub({
 
   // List of sales invoices available for returns (past 1, 2, or more months)
   const salesInvoices = useMemo(() => {
-    return documents.filter(d => d.type === 'INVOICE' || d.type === 'BILL');
+    return documents.filter(d => d.type === 'INVOICE');
   }, [documents]);
 
   const selectedInvoice = useMemo(() => {

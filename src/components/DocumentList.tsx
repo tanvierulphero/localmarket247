@@ -37,7 +37,6 @@ interface DocumentListProps {
   onDeleteDocument?: (id: string) => void;
   onViewDocument: (doc: Document) => void;
   onCreateInvoiceFromChallan?: (challan: Document) => void;
-  onCreateBillFromChallan?: (challan: Document) => void;
   onCreateChallanFromInvoice?: (invoice: Document) => void;
   onUpdateDocument?: (doc: Document) => void;
   settings?: BusinessSettings;
@@ -50,7 +49,6 @@ export default function DocumentList({
   onDeleteDocument,
   onViewDocument,
   onCreateInvoiceFromChallan,
-  onCreateBillFromChallan,
   onCreateChallanFromInvoice,
   onUpdateDocument,
   settings
@@ -82,7 +80,7 @@ export default function DocumentList({
     setPaymentMethod('Cash');
     setPaymentDate(today);
     setReceiptNo(randomReceipt);
-    setPaymentNotes(`Payment received against ${doc.type === 'INVOICE' ? 'Sales Invoice' : 'Bill'} ${doc.docNumber}`);
+    setPaymentNotes(`Payment received against ${doc.type === 'INVOICE' ? 'Sales Invoice' : 'Document'} ${doc.docNumber}`);
   };
 
   // Instant 1-Click Cash Full Payment
@@ -205,7 +203,6 @@ export default function DocumentList({
       QUOTATION: documents.filter(d => d.type === 'QUOTATION').length,
       CHALLAN: documents.filter(d => d.type === 'CHALLAN').length,
       INVOICE: documents.filter(d => d.type === 'INVOICE').length,
-      BILL: documents.filter(d => d.type === 'BILL').length,
     };
   }, [documents]);
 
@@ -216,8 +213,6 @@ export default function DocumentList({
         return 'bg-amber-100 text-amber-800 border-amber-200';
       case 'CHALLAN':
         return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'BILL':
-        return 'bg-rose-100 text-rose-800 border-rose-200';
       case 'INVOICE':
         return 'bg-emerald-100 text-emerald-800 border-emerald-200';
       default:
@@ -441,7 +436,7 @@ export default function DocumentList({
                             <span>Paid (Optional)</span>
                           </div>
                         ) : null
-                      ) : (doc.type === 'INVOICE' || doc.type === 'BILL') ? (() => {
+                      ) : doc.type === 'INVOICE' ? (() => {
                         const fin = getDocFinancials(doc);
                         if (doc.status === 'Paid') {
                           return (
@@ -468,13 +463,13 @@ export default function DocumentList({
                       })() : null}
                     </td>
 
-                    {/* Status badge - Clickable for Invoices/Bills/Challans to manage payment */}
+                    {/* Status badge - Clickable for Invoices/Challans to manage payment */}
                     <td className="py-3.5 px-3 text-center">
                       <button
                         type="button"
-                        onClick={() => (doc.type === 'INVOICE' || doc.type === 'BILL' || doc.type === 'CHALLAN') && handleOpenPaymentModal(doc)}
-                        className={`inline-flex items-center gap-1 border text-[9px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider transition-all ${getStatusBadge(doc.status)} ${(doc.type === 'INVOICE' || doc.type === 'BILL' || doc.type === 'CHALLAN') ? 'hover:shadow-xs hover:scale-105 cursor-pointer' : 'cursor-default'}`}
-                        title={(doc.type === 'INVOICE' || doc.type === 'BILL' || doc.type === 'CHALLAN') ? 'Click to record payment or change status (Paid optional)' : doc.status}
+                        onClick={() => (doc.type === 'INVOICE' || doc.type === 'CHALLAN') && handleOpenPaymentModal(doc)}
+                        className={`inline-flex items-center gap-1 border text-[9px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider transition-all ${getStatusBadge(doc.status)} ${(doc.type === 'INVOICE' || doc.type === 'CHALLAN') ? 'hover:shadow-xs hover:scale-105 cursor-pointer' : 'cursor-default'}`}
+                        title={(doc.type === 'INVOICE' || doc.type === 'CHALLAN') ? 'Click to record payment or change status (Paid optional)' : doc.status}
                       >
                         {doc.status === 'Paid' && <CheckCircle2 className="w-3 h-3 text-emerald-600" />}
                         <span>{doc.status}</span>
@@ -488,7 +483,7 @@ export default function DocumentList({
                         {/* If Challan: If invoice already created, hide Create Invoice and show Invoiced badge */}
                         {doc.type === 'CHALLAN' && (() => {
                           const linkedInvoice = documents.find(d => 
-                            (d.type === 'INVOICE' || d.type === 'BILL') && (
+                            d.type === 'INVOICE' && (
                               (d.notes && d.notes.includes(doc.docNumber)) ||
                               (d.subject && d.subject.includes(doc.docNumber)) ||
                               (doc.subject && doc.subject.includes(d.docNumber)) ||
@@ -536,8 +531,8 @@ export default function DocumentList({
                           return null;
                         })()}
 
-                        {/* If Invoice/Bill: If challan already created, hide Create Challan and show Challan badge */}
-                        {(doc.type === 'INVOICE' || doc.type === 'BILL') && (() => {
+                        {/* If Invoice: If challan already created, hide Create Challan and show Challan badge */}
+                        {doc.type === 'INVOICE' && (() => {
                           const linked = documents.find(d => 
                             d.type === 'CHALLAN' && (
                               (doc.notes && doc.notes.includes(d.docNumber)) ||

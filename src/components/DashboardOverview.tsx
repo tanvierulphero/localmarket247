@@ -69,7 +69,7 @@ export default function DashboardOverview({
 
   const allTimePendingReceivables = useMemo(() => {
     return documents
-      .filter(d => d.type === 'INVOICE' || d.type === 'BILL')
+      .filter(d => d.type === 'INVOICE')
       .reduce((sum, d) => {
         if (d.dueAmount !== undefined) return sum + d.dueAmount;
         return d.status !== 'Paid' ? sum + d.total : 0;
@@ -79,13 +79,13 @@ export default function DashboardOverview({
   // Primary sales & due calculations (for active scope: default Current Month)
   const metrics = {
     totalSales: scopedDocs
-      .filter(d => d.type === 'INVOICE' || d.type === 'BILL')
+      .filter(d => d.type === 'INVOICE')
       .reduce((sum, d) => {
         if (d.paidAmount !== undefined) return sum + d.paidAmount;
         return d.status === 'Paid' ? sum + d.total : 0;
       }, 0),
     pendingReceivables: scopedDocs
-      .filter(d => d.type === 'INVOICE' || d.type === 'BILL')
+      .filter(d => d.type === 'INVOICE')
       .reduce((sum, d) => {
         if (d.dueAmount !== undefined) return sum + d.dueAmount;
         return d.status !== 'Paid' ? sum + d.total : 0;
@@ -98,7 +98,7 @@ export default function DashboardOverview({
 
   // NET PROFIT CALCULATION (Total Income - Total Expenses = Net Profit)
   
-  // 1. Total Income (Sales Invoices & Bills only; Field Service stays separate)
+  // 1. Total Income (Sales Invoices only; Field Service stays separate)
   const paidInvoiceRevenue = metrics.totalSales;
   const totalIncome = paidInvoiceRevenue;
 
@@ -127,7 +127,7 @@ export default function DashboardOverview({
   // Document breakdown count
   const docCounts = {
     quotes: scopedDocs.filter(d => d.type === 'QUOTATION').length,
-    bills: scopedDocs.filter(d => d.type === 'BILL').length,
+    challans: scopedDocs.filter(d => d.type === 'CHALLAN').length,
     invoices: scopedDocs.filter(d => d.type === 'INVOICE').length
   };
 
@@ -512,18 +512,18 @@ export default function DashboardOverview({
               </div>
             </div>
 
-            {/* Bills Bar */}
+            {/* Challans Bar */}
             <div className="space-y-1.5">
               <div className="flex justify-between font-bold text-slate-700">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Sales Bills
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Delivery Challans
                 </span>
-                <span>{docCounts.bills} items</span>
+                <span>{docCounts.challans} items</span>
               </div>
               <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-rose-600 rounded-full transition-all duration-1000"
-                  style={{ width: `${metrics.totalDocs ? (docCounts.bills / metrics.totalDocs) * 100 : 0}%` }}
+                  className="h-full bg-blue-600 rounded-full transition-all duration-1000"
+                  style={{ width: `${metrics.totalDocs ? (docCounts.challans / metrics.totalDocs) * 100 : 0}%` }}
                 ></div>
               </div>
             </div>

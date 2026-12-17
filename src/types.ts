@@ -52,7 +52,7 @@ export interface Customer {
   notes?: string;
 }
 
-export type DocumentType = 'QUOTATION' | 'BILL' | 'INVOICE' | 'CHALLAN';
+export type DocumentType = 'QUOTATION' | 'INVOICE' | 'CHALLAN';
 
 export type ExpensePaymentMethod = 'Cash' | 'Bank Transfer' | 'bKash/Nagad' | 'Cheque';
 
@@ -274,7 +274,7 @@ export interface Document {
   type: DocumentType;
   docNumber: string; // e.g. JM-2026-0001
   date: string;
-  dueDate?: string; // invoice/bill
+  dueDate?: string; // invoice
   customerId: string;
   customerName: string;
   customerCompany: string;
@@ -316,7 +316,6 @@ export interface BusinessSettings {
   website: string;
   invoicePrefix: string;
   quotePrefix: string;
-  billPrefix: string;
   taxRate: number;
   terms: string;
   signatureName: string;
@@ -357,7 +356,6 @@ export interface BusinessSettings {
   // Document & Module Serial Number Configuration (Showroom Settings)
   invoiceStartNumber?: number;
   quoteStartNumber?: number;
-  billStartNumber?: number;
   challanStartNumber?: number;
   purchasePrefix?: string;
   purchaseStartNumber?: number;

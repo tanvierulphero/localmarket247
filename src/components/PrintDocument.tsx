@@ -14,7 +14,6 @@ interface PrintDocumentProps {
   staffUsers?: StaffUser[];
   onBack?: () => void;
   onViewDocument?: (doc: Document) => void;
-  onCreateBill?: (challan: Document) => void;
   onCreateInvoice?: (challan: Document) => void;
   onCreateChallan?: (invoice: Document) => void;
   onSaveDocument?: (doc: Document) => void;
@@ -106,7 +105,6 @@ export default function PrintDocument({
   staffUsers, 
   onBack, 
   onViewDocument,
-  onCreateBill, 
   onCreateInvoice,
   onCreateChallan,
   onSaveDocument
@@ -118,7 +116,6 @@ export default function PrintDocument({
 
   const isQuotation = document.type === 'QUOTATION';
   const isInvoice = document.type === 'INVOICE';
-  const isBill = document.type === 'BILL';
   const isChallan = document.type === 'CHALLAN';
 
   // MD (Managing Director) Signatory - always used for Quotations regardless of logged-in account
@@ -203,7 +200,6 @@ export default function PrintDocument({
     switch (document.type) {
       case 'QUOTATION': return 'QUOTATION';
       case 'CHALLAN': return settings.challanTitle?.trim() || 'DELIVERY CHALLAN';
-      case 'BILL': return 'BILL';
       case 'INVOICE': return 'INVOICE';
       default: return 'DOCUMENT';
     }
@@ -695,7 +691,7 @@ Content-Location: document.html
             <p style="margin: 0; line-height: 1.4; color: #475569; font-size: 9pt;">${String(document.terms || '').replace(/\n/g, '<br/>')}</p>
           </div>
         ` : ''}
-        ${(isChallan || isBill || isInvoice) ? `
+        ${(isChallan || isInvoice) ? `
           <div style="margin-top: 40px; text-align: left;">
             ${isChallan && document.closingParagraph ? `<p style="font-style: italic; color: #475569; margin: 0 0 18px 0; font-size: 9pt;">${String(document.closingParagraph || '').replace(/\n/g, '<br/>')}</p>` : ''}
             <div style="border-top: 1px solid #475569; width: 160px; margin-bottom: 5px;"></div>
@@ -789,8 +785,8 @@ ${rawBase64Signature}
         </div>
 
         <div className="flex items-center gap-3">
-          {/* If Sales Invoice, Bill, or Challan: Quick Paid Toggle Button (Optional for Challan) */}
-          {(document.type === 'INVOICE' || document.type === 'BILL' || document.type === 'CHALLAN') && onSaveDocument && (
+          {/* If Sales Invoice or Challan: Quick Paid Toggle Button (Optional for Challan) */}
+          {(document.type === 'INVOICE' || document.type === 'CHALLAN') && onSaveDocument && (
             document.status === 'Paid' ? (
               <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-300 text-emerald-800 px-3 py-1.5 rounded-xl text-xs font-bold shadow-2xs">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -825,7 +821,7 @@ ${rawBase64Signature}
           {/* If Challan: Create Sales Invoice only if NOT already invoiced! */}
           {document.type === 'CHALLAN' && (() => {
             const linkedInvoice = documents?.find(d => 
-              (d.type === 'INVOICE' || d.type === 'BILL') && (
+              d.type === 'INVOICE' && (
                 (d.notes && d.notes.includes(document.docNumber)) ||
                 (d.subject && d.subject.includes(document.docNumber)) ||
                 (document.subject && document.subject.includes(d.docNumber)) ||
@@ -873,8 +869,8 @@ ${rawBase64Signature}
             return null;
           })()}
 
-          {/* If Invoice/Bill: Create Delivery Challan only if NOT already created! */}
-          {(document.type === 'INVOICE' || document.type === 'BILL') && (() => {
+          {/* If Invoice: Create Delivery Challan only if NOT already created! */}
+          {document.type === 'INVOICE' && (() => {
             const linkedChallan = documents?.find(d => 
               d.type === 'CHALLAN' && (
                 (document.notes && document.notes.includes(d.docNumber)) ||
@@ -1318,7 +1314,7 @@ ${rawBase64Signature}
                   </div>
                 ) : <div />}
 
-                {(isChallan || isBill || isInvoice) && (
+                {(isChallan || isInvoice) && (
                   <div className="mt-auto pt-4 text-left inline-block w-max">
                     {isChallan && document.closingParagraph && (
                       <p className="text-[11px] sm:text-xs text-slate-600 italic font-semibold mb-3 leading-snug max-w-[220px]">

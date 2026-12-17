@@ -122,9 +122,9 @@ export default function OwnerDrawManager({
 
   // Aggregate Business Financial Metrics (Total Income vs Various Expenses vs Owner's Drawings)
   const financialSummary = useMemo(() => {
-    // 1. Total Income from Paid Invoices & Bills (Field Service kept separate)
+    // 1. Total Income from Paid Invoices (Field Service kept separate)
     const paidInvoicesIncome = documents
-      .filter(d => (d.type === 'INVOICE' || d.type === 'BILL'))
+      .filter(d => d.type === 'INVOICE')
       .reduce((sum, d) => {
         if (d.paidAmount !== undefined) return sum + d.paidAmount;
         return d.status === 'Paid' ? sum + d.total : 0;

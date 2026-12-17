@@ -20,7 +20,6 @@ CREATE TABLE `settings` (
   `invoice_prefix` VARCHAR(50) DEFAULT "JM/INV/2026/",
   `quote_prefix` VARCHAR(50) DEFAULT "JM/QT/2026/",
   `offer_prefix` VARCHAR(50) DEFAULT "JM/OF/2026/",
-  `bill_prefix` VARCHAR(50) DEFAULT "JM/BILL/2026/",
   `challan_prefix` VARCHAR(50) DEFAULT "JM/CH/2026/",
   `tax_rate` DOUBLE DEFAULT 0,
   `terms` TEXT,
@@ -39,7 +38,7 @@ CREATE TABLE `settings` (
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `settings` (`id`, `name`, `slogan`, `address`, `phone1`, `phone2`, `email`, `website`, `invoice_prefix`, `quote_prefix`, `offer_prefix`, `bill_prefix`, `challan_prefix`, `tax_rate`, `terms`, `signature_name`, `signature_label`, `whatsapp`, `messenger_url`, `facebook_url`, `telegram_url`) VALUES ('global_settings', 'Jubayer Machineries', 'Your Problem Solution is Sustainable Partner', 'Hazi Siddik Complex, Molla Market, Bason Sharok, Gazipur City.', '01715-994956', '01799-498199', 'jubayermachineries@gmail.com', 'www.hitachiairsolutioncenter.com', 'JM/INV/2026/', 'JM/QT/2026/', 'JM/OF/2026/', 'JM/BILL/2026/', 'JM/CH/2026/', 5, '1. Delivery: Within 7 working days upon receipt of work order.
+INSERT INTO `settings` (`id`, `name`, `slogan`, `address`, `phone1`, `phone2`, `email`, `website`, `invoice_prefix`, `quote_prefix`, `offer_prefix`, `challan_prefix`, `tax_rate`, `terms`, `signature_name`, `signature_label`, `whatsapp`, `messenger_url`, `facebook_url`, `telegram_url`) VALUES ('global_settings', 'Jubayer Machineries', 'Your Problem Solution is Sustainable Partner', 'Hazi Siddik Complex, Molla Market, Bason Sharok, Gazipur City.', '01715-994956', '01799-498199', 'jubayermachineries@gmail.com', 'www.hitachiairsolutioncenter.com', 'JM/INV/2026/', 'JM/QT/2026/', 'JM/OF/2026/', 'JM/CH/2026/', 5, '1. Delivery: Within 7 working days upon receipt of work order.
 2. Payment: 50% advance with work order & 50% upon delivery.
 3. Warranty: 1 Year comprehensive brand warranty.
 4. Validity of this offer is 30 days.', 'MD MAHI UDDIN', 'Managing Director', '01715-994956', 'https://m.me/hitachiairsolutioncenter', 'https://www.facebook.com/hitachiairsolutioncenter', 'https://t.me/hitachiairsolution') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
