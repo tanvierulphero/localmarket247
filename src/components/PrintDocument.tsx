@@ -560,7 +560,7 @@ Content-Location: document.html
         <p style="margin: 0; font-size: 15pt; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">${settings.name || 'Jubayer Machineries'}</p>
         <p style="margin: 4px 0 0 0; font-weight: bold; color: #1e293b; font-size: 10pt;">${settings.address}</p>
         <p style="margin: 3px 0 0 0; font-size: 9pt; color: #475569;">Hotline: ${settings.phone1}, ${settings.phone2}</p>
-        <p style="margin: 3px 0 0 0; font-size: 9pt; color: #475569;">Email: ${settings.email || 'jubayermachineries@gmail.com'} &nbsp;&nbsp; Web: ${settings.website || 'www.hitachiairsolutioncenter.com'}</p>
+        <p style="margin: 3px 0 0 0; font-size: 9pt; color: #475569;">Email: ${settings.email || 'jubayermachineries@gmail.com'}</p>
       </td>
     </tr>
   </table>
@@ -616,7 +616,7 @@ Content-Location: document.html
         <tr>
           <th width="8%" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">SL</th>
           <th width="${hidePrices ? '52%' : '42%'}" style="color: #ffffff; background-color: #1e3a8a;">DESCRIPTION</th>
-          <th width="${hidePrices ? '20%' : '15%'}" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">Parts Number / Brand</th>
+          <th width="${hidePrices ? '20%' : '15%'}" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">Part Number / Brand</th>
           <th width="10%" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">Qty</th>
           <th width="10%" style="text-align: center; color: #ffffff; background-color: #1e3a8a;">Unit</th>
           ${!hidePrices ? `<th width="15%" style="text-align: right; color: #ffffff; background-color: #1e3a8a;">Price (BDT)</th>` : ''}
@@ -1085,7 +1085,7 @@ ${rawBase64Signature}
           style={{ minHeight: '297mm' }}
         >
           {/* Header Logo background watermark for crisp PDF/Print support */}
-          {(settings.showWatermark !== 0 && settings.showWatermark !== false) && (
+          {(settings.showWatermark === true || settings.showWatermark === 1) && (
             <div 
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] max-w-[90%] pointer-events-none select-none z-0 flex items-center justify-center" 
               style={{ 
@@ -1136,10 +1136,6 @@ ${rawBase64Signature}
                   <span className="flex items-center gap-1">
                     <Mail className="w-3 h-3 text-blue-800 flex-shrink-0" />
                     {settings.email || 'jubayermachineries@gmail.com'}
-                  </span>
-                  <span className="ml-2 flex items-center gap-1">
-                    <Globe className="w-3 h-3 text-blue-800 flex-shrink-0" />
-                    {settings.website || 'www.hitachiairsolutioncenter.com'}
                   </span>
                 </div>
               </div>
@@ -1216,7 +1212,7 @@ ${rawBase64Signature}
                     <tr className="text-white print:!text-white uppercase text-xs sm:text-xs tracking-wider font-extrabold bg-[#1e3a8a] whitespace-nowrap">
                       <th className="py-3 px-1 sm:px-2 text-center rounded-l w-[8%] text-white print:!text-white whitespace-nowrap">SL</th>
                       <th className={`py-3 px-3 text-left text-white print:!text-white whitespace-nowrap ${hidePrices ? 'w-[52%]' : 'w-[36%]'}`}>DESCRIPTION</th>
-                      <th className={`py-3 px-1 sm:px-2 text-center text-white print:!text-white whitespace-nowrap ${hidePrices ? 'w-[20%]' : 'w-[16%]'}`}>PARTS NUMBER</th>
+                      <th className={`py-3 px-1 sm:px-2 text-center text-white print:!text-white whitespace-nowrap ${hidePrices ? 'w-[20%]' : 'w-[16%]'}`}>PART NUMBER</th>
                       <th className="py-3 px-1 sm:px-2 text-center w-[10%] text-white print:!text-white whitespace-nowrap">QTY</th>
                       <th className={`py-3 px-1 sm:px-2 text-center text-white print:!text-white whitespace-nowrap ${hidePrices ? 'rounded-r w-[10%]' : 'w-[10%]'}`}>UNIT</th>
                       {!hidePrices && <th className="py-3 px-2 sm:px-3 text-right w-[13%] text-white print:!text-white whitespace-nowrap">UNIT PRICE</th>}

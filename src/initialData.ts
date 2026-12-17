@@ -122,14 +122,14 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
   faviconUrl: "",
   challanPrefix: "JM/CH/2026/",
   watermarkOpacity: 0.04,
-  showWatermark: 1,
+  showWatermark: 0,
   whatsapp: "01715-994956",
   messengerUrl: "https://m.me/hitachiairsolutioncenter",
   facebookUrl: "https://www.facebook.com/hitachiairsolutioncenter",
   telegramUrl: "https://t.me/hitachiairsolution",
   quoteDefaultStatus: "Sent",
   quoteValidityDays: 15,
-  quoteVatEnabled: 1,
+  quoteVatEnabled: 0,
   quoteTaxRate: 5,
   quoteDefaultSubject: "Quotation for Supply and Commissioning of Screw Air Compressor System",
   quoteDefaultSalutation: "Dear Sir,",
@@ -157,7 +157,7 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
   ownerDrawPrefix: "DRAW/2026/",
   ownerDrawStartNumber: 1,
   moneyReceiptPrefix: "MR-",
-  moneyReceiptIncludeDate: 1,
+  moneyReceiptIncludeDate: 0,
   moneyReceiptStartNumber: 1001
 };
 

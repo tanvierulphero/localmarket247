@@ -1294,7 +1294,7 @@ export default function App() {
             unit: item.unit?.trim() || 'Pcs',
             description: `Auto-added from purchase voucher #${purchase.purchaseNumber}`,
             specs: [],
-            imageUrl: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&auto=format&fit=crop&q=60'
+            imageUrl: ''
           };
           updatedProducts = [newProduct, ...updatedProducts];
           try {
@@ -2291,7 +2291,7 @@ export default function App() {
                               <label className="flex items-center gap-2.5 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer select-none">
                                 <input
                                   type="checkbox"
-                                  checked={settingsForm.showWatermark !== 0 && settingsForm.showWatermark !== false}
+                                  checked={settingsForm.showWatermark === true || settingsForm.showWatermark === 1}
                                   onChange={(e) => setSettingsForm({ ...settingsForm, showWatermark: e.target.checked ? 1 : 0 })}
                                   className="w-4 h-4 rounded border-slate-300 text-blue-900 focus:ring-blue-900 accent-blue-900 cursor-pointer"
                                 />
@@ -2301,7 +2301,7 @@ export default function App() {
                                 </div>
                               </label>
 
-                              {(settingsForm.showWatermark !== 0 && settingsForm.showWatermark !== false) && (
+                              {(settingsForm.showWatermark === true || settingsForm.showWatermark === 1) && (
                                 <div className="space-y-3 pt-2 animate-fade-in">
                                   {/* Watermark Opacity Slider */}
                                   <div className="space-y-1.5 bg-white border border-slate-200 p-3 rounded-xl">
@@ -2597,7 +2597,7 @@ export default function App() {
                                 <div className="w-full max-w-[340px] bg-white rounded-lg shadow-md border border-slate-200 p-4 relative overflow-hidden select-none space-y-3 min-h-[380px] flex flex-col justify-between">
                                   
                                   {/* Background Watermark behind text */}
-                                  {(settingsForm.showWatermark !== 0 && settingsForm.showWatermark !== false) && (
+                                  {(settingsForm.showWatermark === true || settingsForm.showWatermark === 1) && (
                                     <div 
                                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[220px] pointer-events-none select-none z-0 flex items-center justify-center transition-opacity duration-150"
                                       style={{ 
@@ -3023,7 +3023,7 @@ export default function App() {
                                   <label className="flex items-center gap-1 bg-white border border-indigo-200 rounded-md px-1.5 py-1.5 cursor-pointer select-none">
                                     <input
                                       type="checkbox"
-                                      checked={settingsForm.moneyReceiptIncludeDate !== false && settingsForm.moneyReceiptIncludeDate !== 0}
+                                      checked={settingsForm.moneyReceiptIncludeDate === true || settingsForm.moneyReceiptIncludeDate === 1}
                                       onChange={(e) => setSettingsForm({ ...settingsForm, moneyReceiptIncludeDate: e.target.checked ? 1 : 0 })}
                                       className="w-3.5 h-3.5 accent-indigo-700 cursor-pointer"
                                     />
@@ -3031,7 +3031,7 @@ export default function App() {
                                   </label>
                                 </div>
                                 <p className="text-[9px] font-mono text-indigo-700 font-semibold truncate">
-                                  e.g. {settingsForm.moneyReceiptPrefix ?? 'MR-'}{(settingsForm.moneyReceiptIncludeDate !== false && settingsForm.moneyReceiptIncludeDate !== 0) ? `${new Date().toISOString().split('T')[0].replace(/-/g, '')}-` : ''}{String(settingsForm.moneyReceiptStartNumber || 1001).padStart(4, '0')}
+                                  e.g. {settingsForm.moneyReceiptPrefix ?? 'MR-'}{(settingsForm.moneyReceiptIncludeDate === true || settingsForm.moneyReceiptIncludeDate === 1) ? `${new Date().toISOString().split('T')[0].replace(/-/g, '')}-` : ''}{String(settingsForm.moneyReceiptStartNumber || 1001).padStart(4, '0')}
                                 </p>
                               </div>
                             </div>
@@ -3145,7 +3145,7 @@ export default function App() {
                               <label className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 cursor-pointer select-none">
                                 <input
                                   type="checkbox"
-                                  checked={settingsForm.quoteVatEnabled !== false && settingsForm.quoteVatEnabled !== 0}
+                                  checked={settingsForm.quoteVatEnabled === true || settingsForm.quoteVatEnabled === 1}
                                   onChange={(e) => setSettingsForm({ ...settingsForm, quoteVatEnabled: e.target.checked ? 1 : 0 })}
                                   className="w-4 h-4 rounded border-slate-300 text-blue-900 accent-blue-900 cursor-pointer"
                                 />

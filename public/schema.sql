@@ -260,7 +260,7 @@ CREATE TABLE `settings` (
   `logo_url` LONGTEXT,
   `public_logo_url` LONGTEXT,
   `watermark_url` LONGTEXT,
-  `show_watermark` TINYINT(1) DEFAULT 1,
+  `show_watermark` TINYINT(1) DEFAULT 0,
   `offer_prefix` VARCHAR(50) DEFAULT 'OFF-',
   `quote_prefix` VARCHAR(50) DEFAULT 'QT-',
   `invoice_prefix` VARCHAR(50) DEFAULT 'INV-',

@@ -247,7 +247,7 @@ export function generateNextMoneyReceiptNumber(
   const prefix = settings?.moneyReceiptPrefix !== undefined && settings.moneyReceiptPrefix !== ''
     ? settings.moneyReceiptPrefix
     : 'MR-';
-  const includeDate = settings?.moneyReceiptIncludeDate !== false && settings?.moneyReceiptIncludeDate !== 0;
+  const includeDate = settings?.moneyReceiptIncludeDate === true || settings?.moneyReceiptIncludeDate === 1;
   const startNum = Math.max(1, Number(settings?.moneyReceiptStartNumber) || 1001);
 
   const dateCompact = (paymentDate || new Date().toISOString().split('T')[0]).replace(/[^0-9]/g, '') ||

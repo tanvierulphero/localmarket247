@@ -168,6 +168,7 @@ export const apiDeleteStaff = (id: string): Promise<{ success: boolean }> =>
 // Helper to normalize BusinessSettings keys between MySQL (snake_case) and JSON/Frontend (camelCase)
 function normalizeSettings(s: any): BusinessSettings {
   if (!s || typeof s !== 'object') return s;
+  const rawShowWatermark = s.showWatermark !== undefined ? s.showWatermark : s.show_watermark;
   const rawQuoteVat = s.quoteVatEnabled !== undefined ? s.quoteVatEnabled : s.quote_vat_enabled;
   const rawQuoteTax = s.quoteTaxRate !== undefined ? s.quoteTaxRate : s.quote_tax_rate;
   const rawValidity = s.quoteValidityDays !== undefined ? s.quoteValidityDays : s.quote_validity_days;
@@ -184,10 +185,11 @@ function normalizeSettings(s: any): BusinessSettings {
 
   return {
     ...s,
+    showWatermark: rawShowWatermark !== undefined && rawShowWatermark !== null ? (rawShowWatermark === true || rawShowWatermark === 1 || rawShowWatermark === '1') : false,
     challanPrefix: s.challanPrefix ?? s.challan_prefix ?? 'JM/CH/2026/',
     quoteDefaultStatus: s.quoteDefaultStatus || s.quote_default_status || 'Sent',
     quoteValidityDays: rawValidity !== undefined && rawValidity !== null && rawValidity !== '' ? Number(rawValidity) : 15,
-    quoteVatEnabled: rawQuoteVat !== undefined && rawQuoteVat !== null ? (rawQuoteVat !== false && rawQuoteVat !== 0 && rawQuoteVat !== '0') : true,
+    quoteVatEnabled: rawQuoteVat !== undefined && rawQuoteVat !== null ? (rawQuoteVat === true || rawQuoteVat === 1 || rawQuoteVat === '1') : false,
     quoteTaxRate: rawQuoteTax !== undefined && rawQuoteTax !== null && rawQuoteTax !== '' ? Number(rawQuoteTax) : (Number(s.taxRate ?? s.tax_rate) || 0),
     quoteDefaultSubject: s.quoteDefaultSubject ?? s.quote_default_subject ?? '',
     quoteDefaultSalutation: s.quoteDefaultSalutation ?? s.quote_default_salutation ?? 'Dear Sir,',
@@ -215,7 +217,7 @@ function normalizeSettings(s: any): BusinessSettings {
     ownerDrawPrefix: s.ownerDrawPrefix ?? s.owner_draw_prefix ?? 'DRAW/2026/',
     ownerDrawStartNumber: parseStartNum(s.ownerDrawStartNumber, s.owner_draw_start_number, 1),
     moneyReceiptPrefix: s.moneyReceiptPrefix ?? s.money_receipt_prefix ?? 'MR-',
-    moneyReceiptIncludeDate: rawMrIncludeDate !== undefined && rawMrIncludeDate !== null ? (rawMrIncludeDate !== false && rawMrIncludeDate !== 0 && rawMrIncludeDate !== '0') : true,
+    moneyReceiptIncludeDate: rawMrIncludeDate !== undefined && rawMrIncludeDate !== null ? (rawMrIncludeDate === true || rawMrIncludeDate === 1 || rawMrIncludeDate === '1') : false,
     moneyReceiptStartNumber: parseStartNum(s.moneyReceiptStartNumber, s.money_receipt_start_number, 1001),
   };
 }
@@ -228,10 +230,11 @@ export const apiGetSettings = async (): Promise<BusinessSettings> => {
 export const apiSaveSettings = async (settings: BusinessSettings): Promise<BusinessSettings> => {
   const payload = {
     ...settings,
-    quoteVatEnabled: settings.quoteVatEnabled === false || settings.quoteVatEnabled === 0 ? 0 : 1,
+    showWatermark: settings.showWatermark === true || settings.showWatermark === 1 ? 1 : 0,
+    quoteVatEnabled: settings.quoteVatEnabled === true || settings.quoteVatEnabled === 1 ? 1 : 0,
     challanTermsEnabled: settings.challanTermsEnabled === false || settings.challanTermsEnabled === 0 ? 0 : 1,
     challanShowPrices: settings.challanShowPrices === true || settings.challanShowPrices === 1 ? 1 : 0,
-    moneyReceiptIncludeDate: settings.moneyReceiptIncludeDate === false || settings.moneyReceiptIncludeDate === 0 ? 0 : 1,
+    moneyReceiptIncludeDate: settings.moneyReceiptIncludeDate === true || settings.moneyReceiptIncludeDate === 1 ? 1 : 0,
     invoiceStartNumber: Math.max(1, Number(settings.invoiceStartNumber) || 1),
     quoteStartNumber: Math.max(1, Number(settings.quoteStartNumber) || 1),
     billStartNumber: Math.max(1, Number(settings.billStartNumber) || 10000),

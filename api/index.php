@@ -168,7 +168,7 @@ if ($pdo) {
             $pdo->exec("ALTER TABLE `settings`
                 ADD COLUMN `quote_default_status` VARCHAR(30) DEFAULT 'Sent',
                 ADD COLUMN `quote_validity_days` INT DEFAULT 15,
-                ADD COLUMN `quote_vat_enabled` TINYINT(1) DEFAULT 1,
+                ADD COLUMN `quote_vat_enabled` TINYINT(1) DEFAULT 0,
                 ADD COLUMN `quote_tax_rate` DOUBLE DEFAULT 5,
                 ADD COLUMN `quote_default_subject` VARCHAR(255) DEFAULT '',
                 ADD COLUMN `quote_default_salutation` VARCHAR(100) DEFAULT 'Dear Sir,',
@@ -213,7 +213,7 @@ if ($pdo) {
                 ADD COLUMN `owner_draw_prefix` VARCHAR(50) DEFAULT 'DRAW/2026/',
                 ADD COLUMN `owner_draw_start_number` INT DEFAULT 1,
                 ADD COLUMN `money_receipt_prefix` VARCHAR(50) DEFAULT 'MR-',
-                ADD COLUMN `money_receipt_include_date` TINYINT(1) DEFAULT 1,
+                ADD COLUMN `money_receipt_include_date` TINYINT(1) DEFAULT 0,
                 ADD COLUMN `money_receipt_start_number` INT DEFAULT 1001
             ");
         }

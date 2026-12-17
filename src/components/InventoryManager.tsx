@@ -773,13 +773,13 @@ export default function InventoryManager({
                       <td className="py-3.5 px-4 max-w-sm">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
-                            {product.imageUrl ? (
+                            {product.imageUrl && product.imageUrl.trim() ? (
                               <img 
                                 src={product.imageUrl} 
                                 alt={product.name} 
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
-                                  (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=100&auto=format&fit=crop&q=60';
+                                  (e.target as HTMLImageElement).style.display = 'none';
                                 }}
                               />
                             ) : (

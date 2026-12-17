@@ -31,7 +31,7 @@ CREATE TABLE `settings` (
   `watermark_url` LONGTEXT,
   `favicon_url` LONGTEXT,
   `watermark_opacity` DOUBLE DEFAULT 0.04,
-  `show_watermark` INT DEFAULT 1,
+  `show_watermark` INT DEFAULT 0,
   `whatsapp` VARCHAR(100) DEFAULT "",
   `messenger_url` VARCHAR(255) DEFAULT "",
   `facebook_url` VARCHAR(255) DEFAULT "",

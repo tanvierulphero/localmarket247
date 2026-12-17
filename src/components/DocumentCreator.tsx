@@ -241,8 +241,8 @@ export default function DocumentCreator({
       );
       setTerms(settings.quoteTerms?.trim() || settings.terms);
       const quoteVatOn = settings.quoteVatEnabled !== undefined && settings.quoteVatEnabled !== null
-        ? (settings.quoteVatEnabled !== false && settings.quoteVatEnabled !== 0)
-        : true;
+        ? (settings.quoteVatEnabled === true || settings.quoteVatEnabled === 1)
+        : false;
       setVatEnabled(quoteVatOn);
       const qRate = settings.quoteTaxRate !== undefined && settings.quoteTaxRate !== null
         ? Number(settings.quoteTaxRate)
@@ -1113,14 +1113,14 @@ export default function DocumentCreator({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left font-sans">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                          <th className="py-2.5 px-3">Description of Goods</th>
-                          <th className="py-2.5 px-3 w-32">Parts Number</th>
-                          <th className="py-2.5 px-3 w-16 text-center">Qty</th>
-                          <th className="py-2.5 px-3 w-16 text-center">Unit</th>
-                          <th className="py-2.5 px-3 w-28 text-right">Rate (BDT)</th>
-                          <th className="py-2.5 px-3 w-28 text-right">Line Total</th>
-                          <th className="py-2.5 px-3 w-10 text-center"></th>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+                          <th className="py-2.5 px-3 whitespace-nowrap">DESCRIPTION</th>
+                          <th className="py-2.5 px-3 w-32 whitespace-nowrap">Part Number</th>
+                          <th className="py-2.5 px-3 w-16 text-center whitespace-nowrap">Qty</th>
+                          <th className="py-2.5 px-3 w-16 text-center whitespace-nowrap">Unit</th>
+                          <th className="py-2.5 px-3 w-28 text-right whitespace-nowrap">Rate (BDT)</th>
+                          <th className="py-2.5 px-3 w-28 text-right whitespace-nowrap">Line Total</th>
+                          <th className="py-2.5 px-3 w-10 text-center whitespace-nowrap"></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-150">
@@ -1155,7 +1155,7 @@ export default function DocumentCreator({
                             <td className="py-2 px-1">
                               <input
                                 type="text"
-                                placeholder="Parts Number / Model"
+                                placeholder="Part Number / Model"
                                 value={item.brand}
                                 onChange={(e) => handleItemChange(index, 'brand', e.target.value)}
                                 className="w-full bg-white border border-slate-200 rounded p-1.5 text-xs font-semibold font-mono"
