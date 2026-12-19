@@ -557,6 +557,7 @@ Content-Location: document.html
         <p style="margin: 4px 0 0 0; font-weight: bold; color: #1e293b; font-size: 10pt;">${settings.address}</p>
         <p style="margin: 3px 0 0 0; font-size: 9pt; color: #475569;">Hotline: ${settings.phone1}, ${settings.phone2}</p>
         <p style="margin: 3px 0 0 0; font-size: 9pt; color: #475569;">Email: ${settings.email || 'jubayermachineries@gmail.com'}</p>
+        <p style="margin: 3px 0 0 0; font-size: 9pt; color: #1e3a8a; font-weight: bold;">Web: ${settings.website || 'www.hitachiairsolutioncenter.com'}</p>
       </td>
     </tr>
   </table>
@@ -1133,6 +1134,10 @@ ${rawBase64Signature}
                     <Mail className="w-3 h-3 text-blue-800 flex-shrink-0" />
                     {settings.email || 'jubayermachineries@gmail.com'}
                   </span>
+                </div>
+                <div className="flex items-center justify-end gap-1.5 text-[11px] sm:text-xs text-blue-900 font-bold">
+                  <Globe className="w-3 h-3 text-blue-800 flex-shrink-0" />
+                  <span>{settings.website || 'www.hitachiairsolutioncenter.com'}</span>
                 </div>
               </div>
             </div>
