@@ -597,11 +597,11 @@ Content-Location: document.html
     </tr>
   </table>
 
-  <!-- Subject and Salutations if Quotation/Challan -->
-  ${(isQuotation || isChallan) && (document.subject || document.openingParagraph) ? `
+  <!-- Subject and Salutations if Quotation -->
+  ${isQuotation && (document.subject || document.openingParagraph) ? `
     <div style="margin-bottom: 20px; font-size: 11pt; color: #1e293b;">
       ${document.subject ? `<p style="font-weight: bold; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 10px;"><span style="color: #1e3a8a;">Subject:</span> ${document.subject}</p>` : ''}
-      ${(!isChallan && document.salutation) ? `<p style="font-weight: bold; margin-bottom: 10px;">${document.salutation}</p>` : ''}
+      ${document.salutation ? `<p style="font-weight: bold; margin-bottom: 10px;">${document.salutation}</p>` : ''}
       ${document.openingParagraph ? `<p style="line-height: 1.5; color: #334155; margin-bottom: 15px;">${String(document.openingParagraph || '').replace(/\n/g, '<br/>')}</p>` : ''}
     </div>
   ` : ''}
@@ -1188,15 +1188,15 @@ ${rawBase64Signature}
               </div>
             </div>
 
-            {/* Quotation / Challan Header Note */}
-            {(isQuotation || isChallan) && (document.subject || document.openingParagraph) && (
+            {/* Quotation Header Note */}
+            {isQuotation && (document.subject || document.openingParagraph) && (
               <div className="space-y-2 text-sm sm:text-[15px] leading-relaxed text-slate-800 my-2">
                 {document.subject && (
                   <p className="font-black text-slate-950 border-b border-slate-200 pb-1.5 text-sm sm:text-[15px]">
                     <span className="text-blue-900 font-black">Subject:</span> {document.subject}
                   </p>
                 )}
-                {!isChallan && document.salutation && (
+                {document.salutation && (
                   <p className="font-extrabold text-slate-900 text-sm sm:text-[15px] pt-1">{document.salutation}</p>
                 )}
                 {document.openingParagraph && (

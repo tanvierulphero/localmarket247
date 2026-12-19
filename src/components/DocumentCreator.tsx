@@ -254,15 +254,9 @@ export default function DocumentCreator({
       setSignatureName(loggedInSigName);
       setSignatureLabel(loggedInSigLabel);
       setStatus(settings.challanDefaultStatus === 'Draft' ? 'Draft' : 'Active');
-      setSalutation('Dear Sir,');
-      setSubject(
-        settings.challanDefaultSubject?.trim() ||
-        'Delivery Challan for Machinery & Spare Parts'
-      );
-      setOpeningParagraph(
-        settings.challanOpeningParagraph?.trim() ||
-        'Please receive the following genuine spare parts and equipment in good condition as per work order.'
-      );
+      setSalutation('');
+      setSubject('');
+      setOpeningParagraph('');
       setClosingParagraph(
         settings.challanClosingParagraph?.trim() ||
         'Received the above goods in sound and complete condition.'
@@ -912,18 +906,18 @@ export default function DocumentCreator({
               )}
             </div>
 
-            {/* Letter Head / Challan Attributes (Subject, opening) */}
-            {(docType === 'QUOTATION' || docType === 'CHALLAN') && (
+            {/* Letter Head Attributes (Subject, salutation, opening) - Quotation only */}
+            {docType === 'QUOTATION' && (
               <div className="space-y-4 border-b border-slate-100 pb-4 animate-slide-down">
                 <div className="space-y-1.5">
                   <label className="font-bold text-slate-700">
-                    {docType === 'CHALLAN' ? 'Challan Subject / Reference' : 'Subject Line'}
+                    Subject Line
                   </label>
                   <input
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder={docType === 'CHALLAN' ? 'e.g. Delivery Challan for Machinery & Spare Parts' : 'e.g. Subject of the proposal...'}
+                    placeholder="e.g. Subject of the proposal..."
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:bg-white focus:outline-hidden font-semibold"
                   />
                 </div>
@@ -942,7 +936,7 @@ export default function DocumentCreator({
 
                   <div className="sm:col-span-2 space-y-1.5">
                     <label className="font-bold text-slate-700 font-sans">
-                      {docType === 'CHALLAN' ? 'Delivery Header Note' : 'Opening Letter Paragraph'}
+                      Opening Letter Paragraph
                     </label>
                     <textarea
                       rows={2}
